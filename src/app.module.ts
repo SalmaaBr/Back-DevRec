@@ -18,6 +18,7 @@ import { AuthModule } from './auth/auth.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
+      //nest appelle cette fonction au démarrage, qui retourne un objet de configuration
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         host: configService.get<string>('DATABASE_HOST') || 'localhost',
@@ -26,14 +27,14 @@ import { AuthModule } from './auth/auth.module';
         password: configService.get<string>('DATABASE_PASSWORD') || 'postgres',
         database: configService.get<string>('DATABASE_NAME') || 'recruitment_db',
         autoLoadEntities: true,
-        synchronize: true,
+        synchronize: true, //en dev TypeORM crée les tables automatiquement
       }),
     }),
 
-    UsersModule,
-    AuthModule,
+    UsersModule, //logique métier
+    AuthModule, //login, JWT, GoogleOAuth
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController], //gère les routes HTTP
+  providers: [AppService], //logique métier
 })
 export class AppModule {}

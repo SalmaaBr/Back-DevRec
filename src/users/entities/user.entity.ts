@@ -1,5 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
-
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+} from 'typeorm';
 
 export enum UserRole {
   DIRECTEUR_RH = 'directeur_rh',
@@ -13,7 +17,7 @@ export class User {
   id: number;
 
   @Column({ unique: true })
-  googleId: string;
+  googleId: string; //renvoyé par Google OAuth
 
   @Column({ unique: true })
   email: string;
