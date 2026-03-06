@@ -6,9 +6,9 @@ import {
 } from 'typeorm';
 
 export enum UserRole {
-  DIRECTEUR_RH = 'directeur_rh',
-  RECRUTEUR = 'recruteur',
-  CONSULTANT = 'consultant',
+  DIRECTEUR_RH = 'ADMIN_RH',
+  RECRUTEUR = 'TALENT_ACQUISITION',
+  CONSULTANT = 'CONSULTANT',
 }
 
 @Entity('users')
@@ -33,6 +33,9 @@ export class User {
 
   @Column({ type: 'enum', enum: UserRole, default: UserRole.RECRUTEUR })
   role: UserRole;
+
+  @Column({ name: 'is_activated', default: false })
+  isActive: boolean;
 
   @CreateDateColumn()
   createdAt: Date;

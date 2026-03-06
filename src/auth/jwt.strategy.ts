@@ -28,6 +28,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (!user) throw new UnauthorizedException();
     //attacher l'objet user à request.user
     //ensuite, les controllers peuvent l'utiliser pour vérifier les roles ou récupérer les infos
+    if (!user.isActive) throw new UnauthorizedException('Compte inactif');
     return user;
   }
 }

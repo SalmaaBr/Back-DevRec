@@ -1,9 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './entities/user.entity';
+import { User, UserRole } from './entities/user.entity';
 
-//définir le type de données reçues depuis Google OAuth
 interface GoogleProfile {
   googleId: string;
   email: string;
@@ -12,28 +11,40 @@ interface GoogleProfile {
   picture: string;
 }
 
-@Injectable() //ce service peut etre injecté dans d'autres classes
+@Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectRepository(User)
-    private usersRepository: Repository<User>, //la dépendance à utiliser dans le service
+    private usersRepository: Repository<User>,
   ) {}
 
-  async findOrCreate(profile: GoogleProfile): Promise<User> {
-    //chercher si l'utilisateur existe déjà dans la DB selon googleId
+  /*async findOrCreate(profile: GoogleProfile): Promise<User> {
     let user = await this.usersRepository.findOne({
       where: { googleId: profile.googleId },
     });
-    //si l'utilisateur n'existe pas
+
     if (!user) {
-      user = this.usersRepository.create(profile); //crée une instaance TypeORM du User, mais pas encore dans la DB
-      await this.usersRepository.save(user); //insèrer l'utilisateur dans la DB*
-      //await : fait que le code attend la fin d'enregistrement en base
+      this.logger.log(`Nouvel utilisateur créé : ${profile.email}`);
+      user = this.usersRepository.create(profile);
+      await this.usersRepository.save(user);
     }
+
     return user;
-  }
+  }*/
 
   async findById(id: number): Promise<User | null> {
     return this.usersRepository.findOne({ where: { id } });
   }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return this.usersRepository.findOne({ where: { email } });
+  }
+  /*async updateRole(id: number, role: UserRole): Promise<User> {
+    await this.usersRepository.update(id, { role });
+    const updatedUser = await this.findById(id);
+    if (!updatedUser) throw new Error('User not found');
+    return updatedUser;
+  }*/
 }

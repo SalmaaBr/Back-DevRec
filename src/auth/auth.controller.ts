@@ -3,37 +3,39 @@ import { AuthGuard } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import * as express from 'express';
-import { User } from '../users/entities/user.entity';
+import { Employee } from '../entreprise/entities/employee.entity';
+import { GoogleCallbackGuard } from './google-callback.guard';
 
-//toutes les routes commençant par /auth
 @Controller('auth')
 export class AuthController {
   constructor(
     private authService: AuthService,
     private configService: ConfigService,
   ) {}
-  // /auth/google : redirige vers google
-  @Get('google')
-  @UseGuards(AuthGuard('google')) //utilise GoogleStrategy
-  googleLogin(): void {
-    //passport gère la redirection automatique vers google
-  }
 
-  // /auth/google/callback:  callback Google rappelle ici après consentement
+  @Get('google')
+  @UseGuards(AuthGuard('google'))
+  googleLogin(): void {}
+
   @Get('google/callback')
-  @UseGuards(AuthGuard('google')) //passport appelle GoogleStrategy.validate() => req.user contient le user crée ou trouvé
+  @UseGuards(GoogleCallbackGuard)
   googleCallback(
     @Req() req: express.Request,
     @Res() res: express.Response,
   ): void {
-    const user = req.user as User;
-    const { access_token } = this.authService.login(user); //création du JWT signé
     const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
-    // Redirection vers Angular avec le token en query param(?token=)
-    //angular peut le récupérer et le stocker dans localStorage pour les requetes suivantes
+
+    if (!req.user) {
+      const message =(req as any).authError ?? 'Votre compte ne dispose pas des autorisations nécessaires pour accéder à l’application !';
+      res.redirect(`${frontendUrl}/auth/callback?error=${message}`);
+      return;
+    }
+
+    const employee = req.user as Employee;
+    const { access_token } = this.authService.login(employee);
     res.redirect(`${frontendUrl}/auth/callback?token=${access_token}`);
   }
-  // Logout côté serveur(stateless JWT)
+
   @Post('logout')
   logout(): { message: string } {
     return { message: 'Déconnecté avec succès' };
