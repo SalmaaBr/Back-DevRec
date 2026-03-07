@@ -6,8 +6,8 @@ import {
 } from 'typeorm';
 
 export enum UserRole {
-  DIRECTEUR_RH = 'ADMIN_RH',
-  RECRUTEUR = 'TALENT_ACQUISITION',
+  ADMIN_RH = 'ADMIN_RH',
+  TALENT_ACQUISITION = 'TALENT_ACQUISITION',
   CONSULTANT = 'CONSULTANT',
 }
 
@@ -15,9 +15,6 @@ export enum UserRole {
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
-
-  @Column({ unique: true })
-  googleId: string; //renvoyé par Google OAuth
 
   @Column({ unique: true })
   email: string;
@@ -31,11 +28,15 @@ export class User {
   @Column({ nullable: true })
   picture: string;
 
-  @Column({ type: 'enum', enum: UserRole, default: UserRole.RECRUTEUR })
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.TALENT_ACQUISITION,
+  })
   role: UserRole;
 
-  @Column({ name: 'is_activated', default: false })
-  isActive: boolean;
+  @Column({ name: 'is_activated', default: true })
+  isActivated: boolean;
 
   @CreateDateColumn()
   createdAt: Date;

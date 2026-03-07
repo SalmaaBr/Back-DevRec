@@ -1,11 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import { ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ConfigService } from '@nestjs/config';
+import { Request } from 'express';
 
 @Injectable()
 export class GoogleCallbackGuard extends AuthGuard('google') {
-  constructor(private configService: ConfigService) {
-    super();
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context
+      .switchToHttp()
+      .getRequest<Request & { authError?: string }>();
+    try {
+      const result = await super.canActivate(context);
+      return result as boolean;
+    } catch (err) {
+      console.log(' canActivate caught error:', err);
+      if (err instanceof Error) {
+        req.authError = err.message;
+      }
+      return true;
+    }
   }
 
   handleRequest<TUser = unknown>(
@@ -13,7 +25,10 @@ export class GoogleCallbackGuard extends AuthGuard('google') {
     user: TUser | false,
     info: { message?: string } | undefined,
   ): TUser | null {
-    // Ne pas lancer d'exception, laisser le controller gérer
+    console.log(' handleRequest err:', err?.message);
+    console.log(' handleRequest user:', user);
+
+    if (err) return null;
     if (!user) return null;
     return user as TUser;
   }

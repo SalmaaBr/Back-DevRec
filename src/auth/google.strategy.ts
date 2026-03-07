@@ -28,17 +28,17 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const picture = profile.photos?.[0]?.value ?? '';
 
     if (!email) {
-      return done(new UnauthorizedException('no_email'), false);
+      return done(new Error('nom_email'), false);
     }
 
     const employee = await this.enterpriseService.findByEmail(email);
 
     if (!employee) {
-      return done(new UnauthorizedException('not_found'), false);
+      return done(new Error('not_found'), false);
     }
 
     if (!employee.isActivated) {
-      return done(new UnauthorizedException('inactive'), false);
+      return done(new Error('inactive'), false);
     }
 
     employee.picture = picture;

@@ -1,37 +1,37 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Employee } from 'src/entreprise/entities/employee.entity';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    private jwtService: JwtService,
+    private usersService: UsersService,
+  ) {}
 
-  login(employe: Employee): { access_token: string } {
-    // Vérification mail Devoteam
-    // if (!employe.email.endsWith('@devoteam.com')) {
-    //   this.logger.warn('Accès refusé : email non Devoteam ! _> ${employe.email}');
-    //   throw new UnauthorizedException('Accès réservé aux emails Devoteam');
-    // }
+  async login(employee: Employee): Promise<{ access_token: string }> {
+    this.logger.log(`Login réussi : ${employee.email} (${employee.role})`);
 
-    // Vérification statut actif
-    if (!employe.isActivated) {
-      this.logger.warn(`Accès refusé : compte inactif → ${employe.email}`);
-      throw new UnauthorizedException(
-        "Votre compte est inactif, contactez l'administrateur",
-      );
-    }
-
-    this.logger.log(`Login réussi pour : ${employe.email} (${employe.role})`);
+    // Sauvegarde dans public.users
+    await this.usersService.findOrCreate({
+      email: employee.email,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      picture: employee.picture ?? '',
+      role: employee.role,
+    });
 
     const payload = {
-      sub: employe.id,
-      email: employe.email,
-      role: employe.role,
-      firstName: employe.firstName,
-      lastName: employe.lastName,
-      picture: employe.picture,
+      sub: employee.id,
+      email: employee.email,
+      role: employee.role,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      picture: employee.picture ?? '',
     };
+
     return { access_token: this.jwtService.sign(payload) };
   }
 }
