@@ -31,16 +31,24 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       return done(new Error('nom_email'), false);
     }
 
+    // Vérif 1 : existe dans enterprise
     const employee = await this.enterpriseService.findByEmail(email);
-
     if (!employee) {
       return done(new Error('not_found'), false);
     }
-
+    // Vérif 2 : actif dans enterprise
     if (!employee.isActivated) {
       return done(new Error('inactive'), false);
     }
+    // Vérif 3 : actif dans users (contrôlé par ADMIN_RH)
+    const platformUser = await this.enterpriseService.findPlatformUser(email);
+    console.log(' platformUser:', platformUser);
+    console.log(' platformUser.isActivated:', platformUser?.isActivated);
 
+    if (platformUser && !platformUser.isActivated) {
+      console.log(' Compte inactif dans platform !');
+      return done(new Error('inactive'), false);
+    }
     employee.picture = picture;
     await this.enterpriseService.updatePicture(employee.id, picture);
 

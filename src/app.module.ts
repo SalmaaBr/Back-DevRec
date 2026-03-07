@@ -8,17 +8,14 @@ import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
-    // Charge .env et rend ConfigService disponible partout
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
     }),
 
-    // Connexion DB avec variables du .env
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      //nest appelle cette fonction au démarrage, qui retourne un objet de configuration
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         host: configService.get<string>('DATABASE_HOST') || 'localhost',
@@ -27,14 +24,14 @@ import { AuthModule } from './auth/auth.module';
         password: configService.get<string>('DATABASE_PASSWORD') || 'postgres',
         database: configService.get<string>('DATABASE_NAME') || 'recruitment_db',
         autoLoadEntities: true,
-        synchronize: true, //en dev TypeORM crée les tables automatiquement
+        synchronize: true,
       }),
     }),
 
-    UsersModule, //logique métier
-    AuthModule, //login, JWT, GoogleOAuth
+    UsersModule,
+    AuthModule,
   ],
-  controllers: [AppController], //gère les routes HTTP
-  providers: [AppService], //logique métier
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}

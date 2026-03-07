@@ -40,4 +40,7 @@ export class User {
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @Column({ name: 'last_login', nullable: true })
+  lastLogin: Date;
 }

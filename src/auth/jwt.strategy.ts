@@ -17,7 +17,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     });
   }
   async validate(payload: { sub: number; email: string; role: string }) {
-    const user = await this.usersService.findById(payload.sub);
+    const user = await this.usersService.findByEmail(payload.email);
     if (!user) throw new UnauthorizedException();
     if (!user.isActivated) throw new UnauthorizedException('Compte inactif');
     return user;

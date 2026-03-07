@@ -41,8 +41,12 @@ export class AuthController {
     }
 
     const employee = req.user as Employee;
+    console.log(' Employee:', employee.email);
+
     const { access_token } = await this.authService.login(employee);
-    res.redirect(`${frontendUrl}/auth/callback?token=${access_token}`);
+    const encodedToken = encodeURIComponent(access_token);
+    console.log('Token généré:', access_token ? 'OUI' : 'NON');
+    res.redirect(`${frontendUrl}/auth/callback?token=${encodedToken}`);
   }
 
   @Post('logout')

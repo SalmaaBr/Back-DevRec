@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserRole } from './entities/user.entity';
@@ -11,6 +11,9 @@ export class UsersService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
   ) {}
+  async findAll(): Promise<User[]> {
+    return this.usersRepository.find({ order: { createdAt: 'ASC' } });
+  }
 
   async findOrCreate(data: {
     email: string;
@@ -18,6 +21,7 @@ export class UsersService {
     lastName: string;
     picture: string;
     role: string;
+    isActivated: boolean;
   }): Promise<User> {
     let user = await this.usersRepository.findOne({
       where: { email: data.email },
@@ -31,11 +35,13 @@ export class UsersService {
         lastName: data.lastName,
         picture: data.picture,
         role: data.role as UserRole,
+        isActivated: data.isActivated,
+        lastLogin: new Date(),
       });
     } else {
       this.logger.log(`Mise à jour user plateforme : ${data.email}`);
       user.picture = data.picture;
-      user.role = data.role as UserRole;
+      user.lastLogin = new Date();
     }
 
     return this.usersRepository.save(user);
@@ -50,9 +56,22 @@ export class UsersService {
   }
 
   async updateRole(id: number, role: UserRole): Promise<User> {
-    await this.usersRepository.update(id, { role });
-    const updatedUser = await this.findById(id);
-    if (!updatedUser) throw new Error('Utilisateur non trouvé !');
-    return updatedUser;
+    const user = await this.findById(id);
+    if (!user) throw new NotFoundException('Utilisateur non trouvé');
+    user.role = role;
+    return this.usersRepository.save(user);
+  }
+
+  async updateActivation(id: number, isActivated: boolean): Promise<User> {
+    const user = await this.findById(id);
+    if (!user) throw new NotFoundException('Utilisateur non trouvé');
+    user.isActivated = isActivated;
+    return this.usersRepository.save(user);
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    const user = await this.findById(id);
+    if (!user) throw new NotFoundException('Utilisateur non trouvé');
+    await this.usersRepository.remove(user);
   }
 }
