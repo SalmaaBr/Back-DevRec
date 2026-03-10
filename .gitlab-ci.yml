@@ -1,0 +1,61 @@
+stages:
+  - security-pre
+  - quality
+  - test
+  - build
+
+default:
+  image: node:22
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+  before_script:
+    - npm ci
+
+secret_detection:
+  stage: security-pre
+  image: zricethezav/gitleaks:latest
+  cache: {}
+  before_script: []
+  script:
+    - gitleaks detect --source . --no-banner
+  allow_failure: false
+
+dependency_audit:
+  stage: security-pre
+  script:
+    - npm audit --audit-level=high
+  allow_failure: false
+
+prettier_check:
+  stage: quality
+  script:
+    - npx prettier --check "src/**/*.ts" "test/**/*.ts"
+
+lint:
+  stage: quality
+  script:
+    - npm run lint
+
+unit_tests:
+  stage: test
+  script:
+    - npm run test:cov
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    expire_in: 1 week
+
+build_app:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
